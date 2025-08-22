@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chisai - Explora el Espacio</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Orbitron', monospace;
+            overflow-x: hidden;
+            background: #000;
+            min-height: 100vh;
+        }
+        
+        /* Fondo galáctico animado */
+        .galaxy-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 70%, #4a0080 0%, #2d1b69 25%, #1a0b3d 50%, #000 100%);
+            z-index: -3;
+        }
+        
+        /* Agujero negro animado */
+        .black-hole {
+            position: fixed;
+            top: 20%;
+            right: 10%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, transparent 40%, rgba(75, 0, 130, 0.8) 41%, rgba(138, 43, 226, 0.6) 60%, transparent 61%);
+            border-radius: 50%;
+            animation: rotate 20s linear infinite, pulse 4s ease-in-out infinite alternate;
+            z-index: -2;
+        }
+        
+        .black-hole::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            background: #000;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 50px rgba(138, 43, 226, 0.8);
+        }
+        
+        /* Lluvia de estrellas */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: fall linear infinite;
+            opacity: 0;
+        }
+        
+        .star:nth-child(odd) {
+            animation-duration: 3s;
+            animation-delay: 0s;
+        }
+        
+        .star:nth-child(even) {
+            animation-duration: 4s;
+            animation-delay: 1s;
+        }
+        
+        /* Contenedor principal */
+        .container {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        /* Título principal galáctico */
+        .main-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        .main-title h1 {
+            font-size: clamp(2rem, 8vw, 6rem);
+            font-weight: 900;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #ffeaa7, #dda0dd);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 3s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+            margin-bottom: 15px;
+        }
+        
+        .main-title p {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            color: #e0e0e0;
+            opacity: 0.9;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+        
+        /* Secciones de redes sociales */
+        .social-sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px;
+            margin-bottom: 60px;
+        }
+        
+        .social-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        
+        .social-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, #ff0000, #00ff00, #0000ff, #ff0000);
+            background-size: 400% 400%;
+            border-radius: 20px;
+            padding: 3px;
+            z-index: -1;
+            animation: rgb-border 3s linear infinite;
+        }
+        
+        .social-card::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            right: 3px;
+            bottom: 3px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 17px;
+            z-index: -1;
+        }
+        
+        .social-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(138, 43, 226, 0.4);
+        }
+        
+        .social-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 15px;
+            display: block;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.3));
+            transition: all 0.3s ease;
+        }
+        
+        .social-card:hover .social-icon {
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.6));
+            transform: scale(1.1);
+        }
+        
+        .twitch { border: 2px solid #9146ff; }
+        .tiktok { border: 2px solid #ff0050; }
+        .discord { border: 2px solid #5865f2; }
+        .instagram { border: 2px solid #e4405f; }
+        
+        .social-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: white;
+        }
+        
+        .social-card p {
+            color: #b0b0b0;
+            font-size: 1rem;
+        }
+        
+        /* Frase galáctica */
+        .galactic-quote {
+            text-align: center;
+            max-width: 800px;
+            margin-bottom: 40px;
+        }
+        
+        .galactic-quote blockquote {
+            font-size: clamp(1.2rem, 4vw, 2rem);
+            font-style: italic;
+            color: #e0e0ff;
+            position: relative;
+            padding: 20px 40px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .galactic-quote::before,
+        .galactic-quote::after {
+            content: '✦';
+            font-size: 2rem;
+            color: #dda0dd;
+            position: absolute;
+        }
+        
+        .galactic-quote::before {
+            top: -10px;
+            left: 20px;
+        }
+        
+        .galactic-quote::after {
+            bottom: -10px;
+            right: 20px;
+        }
+        
+        /* Animaciones */
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        @keyframes rgb-border {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 400% 50%; }
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+        
+        @keyframes fall {
+            0% {
+                opacity: 0;
+                transform: translateY(-100vh) translateX(0);
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) translateX(-50px);
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .social-sections {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .black-hole {
+                width: 120px;
+                height: 120px;
+                top: 10%;
+                right: 5%;
+            }
+            
+            .black-hole::before {
+                width: 48px;
+                height: 48px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .main-title {
+                margin-bottom: 40px;
+            }
+            
+            .social-card {
+                padding: 25px 15px;
+            }
+            
+            .galactic-quote blockquote {
+                padding: 15px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fondo galáctico -->
+    <div class="galaxy-background"></div>
+    
+    <!-- Agujero negro animado -->
+    <div class="black-hole"></div>
+    
+    <!-- Lluvia de estrellas -->
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <!-- Título principal -->
+        <div class="main-title">
+            <h1>EXPLORA EL ESPACIO</h1>
+            <p>Tu Mundo • Bienvenido al Canal de Chisai</p>
+        </div>
+        
+        <!-- Secciones de redes sociales -->
+        <div class="social-sections">
+            <a href="https://www.instagram.com/chisi_dibujitos?igsh=MXNqYzdzNGJibmNiZQ==" target="_blank" class="social-card instagram">
+                <img src="https://cdn-icons-png.flaticon.com/512/174/174855.png" alt="Instagram" class="social-icon">
+                <h3>Instagram</h3>
+                <p>Arte visual y proceso creativo en imágenes galácticas</p>
+            </a>
+            
+            <a href="https://www.tiktok.com/@chisai_205?_t=ZS-8z55OjMk4sW&_r=1" target="_blank" class="social-card tiktok">
+                <img src="https://cdn-icons-png.flaticon.com/512/3046/3046121.png" alt="TikTok" class="social-icon">
+                <h3>TikTok</h3>
+                <p>Arte rápido, tutoriales cósmicos y contenido creativo</p>
+            </a>
+            
+            <a href="https://www.twitch.tv/chisai_205" target="_blank" class="social-card twitch">
+                <img src="https://cdn-icons-png.flaticon.com/512/5968/5968819.png" alt="Twitch" class="social-icon">
+                <h3>Twitch</h3>
+                <p>Transmisiones en vivo de arte galáctico y creación digital</p>
+            </a>
+            
+            <a href="https://discord.gg/K3hCa2zcGk" target="_blank" class="social-card discord">
+                <img src="https://cdn-icons-png.flaticon.com/512/5968/5968756.png" alt="Discord" class="social-icon">
+                <h3>Discord</h3>
+                <p>Comunidad de artistas y exploradores del espacio digital</p>
+            </a>
+        </div>
+        
+        <!-- Frase galáctica -->
+        <div class="galactic-quote">
+            <blockquote>
+                "En cada trazo encuentro una galaxia, en cada color descubro un universo nuevo. 
+                El arte no conoce límites cuando el cosmos es tu inspiración"
+            </blockquote>
+        </div>
+    </div>
+    
+    <script>
+        // Crear lluvia de estrellas
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const numberOfStars = 50;
+            
+            for (let i = 0; i < numberOfStars; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                star.style.left = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 4 + 's';
+                star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // Efectos de hover en las tarjetas sociales
+        document.querySelectorAll('.social-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-15px) scale(1.08)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+            
+            // Efecto de click
+            card.addEventListener('click', function(e) {
+                this.style.transform = 'translateY(-15px) scale(1.05)';
+                setTimeout(() => {
+                    this.style.transform = 'translateY(-15px) scale(1.08)';
+                }, 150);
+            });
+        });
+        
+        // Inicializar efectos
+        createStars();
+        
+        // Recrear estrellas cada cierto tiempo para mantener el efecto
+        setInterval(createStars, 10000);
+    </script>
+</body>
+  </html>
